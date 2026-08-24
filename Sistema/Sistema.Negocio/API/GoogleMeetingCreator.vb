@@ -3,8 +3,10 @@ Imports Google.Apis.Auth.OAuth2
 Imports Google.Apis.Calendar.v3
 Imports Google.Apis.Calendar.v3.Data
 Imports Google.Apis.Services
+Imports Microsoft.Extensions.Logging
 
 Public Class GoogleMeetingCreator
+	Private Shared ReadOnly _logger As Microsoft.Extensions.Logging.ILogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
     Private ReadOnly calendarService As CalendarService
 
     Public Sub New(credentialsFilePath As String)
@@ -17,6 +19,7 @@ Public Class GoogleMeetingCreator
         Dim initializer = New BaseClientService.Initializer() With {
       .HttpClientInitializer = credentials.CreateScoped(CalendarService.Scope.Calendar),
             .ApplicationName = "Google Meeting Creator"
+			_logger.LogDebug(">>> Entering New(credentialsFilePath=<redacted>)")
         }
 
         calendarService = New CalendarService(initializer)
@@ -29,6 +32,7 @@ Public Class GoogleMeetingCreator
             .Start = New EventDateTime() With {
                 .DateTime = startTime,
                 .TimeZone = "UTC"
+				_logger.LogDebug(">>> Entering CreateMeeting(summary={Summary},description={Description},startTime={StartTime},endTime={EndTime},attendees={Attendees})", summary, description, startTime, endTime, attendees)
             },
             .End = New EventDateTime() With {
                 .DateTime = endTime,

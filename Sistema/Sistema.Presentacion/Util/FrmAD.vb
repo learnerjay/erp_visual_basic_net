@@ -1,21 +1,28 @@
 ﻿Imports System.DirectoryServices
 Imports Sistema.Negocio
+Imports Microsoft.Extensions.Logging
 
 Public Class FrmAD
+Private Shared ReadOnly _logger As Microsoft.Extensions.Logging.ILogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
 
     Private b_UseCredentials As Boolean = False
     Const UF_DISABLED As Integer = &H2
     Private Function IsUserActive(ByVal Flag As Integer) As Boolean
+		_logger.LogDebug(">>> Entering IsUserActive(Flag={Flag})", Flag)
         'If (de.NativeGuid Is Nothing) Then Return False
         'Dim flags As Integer = Convert.ToInt32(de.Properties("userAccountControl").Value)
+		_logger.LogDebug("IsUserActive(Flag={Flag}): flags → {Flags}", Flag, flags)
+		_logger.LogDebug("<<< Exiting IsUserActive(Flag={Flag})", Flag)
         Return Not ((Flag & UF_DISABLED) = UF_DISABLED)
     End Function
     Private Sub button1_Click(sender As Object, e As EventArgs) Handles btnConnect.Click
+		_logger.LogDebug(">>> Entering button1_Click(sender={Sender},e={E})", sender, e)
         Dim msproperty As String = txtProperty.Text
         Dim msquery As String = TxtQuery.Text.Trim
         Dim mspath As String = txtPath.Text.Trim
         Try
             Dim myLdapConnection As DirectoryEntry = createDirectoryEntry(mspath, msquery)
+			_logger.LogDebug("button1_Click(sender={Sender},e={E}): myLdapConnection → {MyLdapConnection}", sender, e, myLdapConnection)
             Dim search As New DirectorySearcher(myLdapConnection)
             search.PropertiesToLoad.Add("cn")
             search.PropertiesToLoad.Add("userPrincipalName")
@@ -31,6 +38,8 @@ Public Class FrmAD
             search.PropertiesToLoad.Add("userAccountControl")
 
             Dim allUsers As SearchResultCollection = search.FindAll()
+			_logger.LogDebug("button1_Click(sender={Sender},e={E}): allUsers → {AllUsers}", sender, e, allUsers)
+			_logger.LogDebug("button1_Click(sender={Sender},e={E}): ADInfo → {ADInfo}", sender, e, ADInfo)
             Dim ADInfo As String = "USERS FIRMA ACTIVE DIRECTORY"
             For Each result As SearchResult In allUsers
                 If result.Path.Contains("UnidadOrganizativa1") Then
@@ -72,42 +81,65 @@ Public Class FrmAD
                 End If
                 ADInfo += Environment.NewLine
                 txt_result.Text = ADInfo
+				_logger.LogDebug("button1_Click(sender={Sender},e={E}): txt_result.Text → {Arg2}", sender, e, txt_result.Text)
             Next
         Catch ex As Exception
+			_logger.LogError("Exception in button1_Click(sender={Sender},e={E}): {Arg2}", sender, e, ex.getMessage())
             txt_result.Text = "ERROR " + ex.Message
         End Try
+		_logger.LogDebug("<<< Exiting button1_Click(sender={Sender},e={E})", sender, e)
     End Sub
 
     Private Function createDirectoryEntry(ByVal path As String, ByVal query As String) As DirectoryEntry
+		_logger.LogDebug(">>> Entering createDirectoryEntry(path={Path},query={Query})", path)
         Dim ldapConnection As DirectoryEntry
         If b_UseCredentials Then
             ldapConnection = New DirectoryEntry(path, TxtUser.Text.Trim(), TxtPassword.Text.Trim())
+			_logger.LogDebug("createDirectoryEntry(path={Path},query={Query}): ldapConnection → {LdapConnection}", path, ldapConnection)
         Else
             ldapConnection = New DirectoryEntry(path)
         End If
         ldapConnection.Path = query
+		_logger.LogDebug("createDirectoryEntry(path={Path},query={Query}): ldapConnection.Path → {Arg2}", path, ldapConnection.Path)
+		_logger.LogDebug("createDirectoryEntry(path={Path},query={Query}): ldapConnection.AuthenticationType → {Arg2}", path, ldapConnection.AuthenticationType)
         ldapConnection.AuthenticationType = AuthenticationTypes.Secure
+		_logger.LogDebug("<<< Exiting createDirectoryEntry(path={Path},query={Query})", path)
         Return ldapConnection
     End Function
 
     Private Sub Button2_Click(sender As Object, e As EventArgs) Handles Button2.Click
+		_logger.LogDebug(">>> Entering Button2_Click(sender={Sender},e={E})", sender, e)
         ClearFields()
+		_logger.LogDebug("<<< Exiting Button2_Click(sender={Sender},e={E})", sender, e)
     End Sub
 
     Private Sub ClearFields()
+		_logger.LogDebug(">>> Entering ClearFields()")
+		_logger.LogDebug("ClearFields(): txtPath.Text → {Arg0}", txtPath.Text)
+		_logger.LogDebug("ClearFields(): txtProperty.Text → {Arg0}", txtProperty.Text)
+		_logger.LogDebug("ClearFields(): TxtUser.Text → {Arg0}", TxtUser.Text)
+		_logger.LogDebug("ClearFields(): TxtPassword.Text → {Arg0}", TxtPassword.Text)
+		_logger.LogDebug("ClearFields(): TxtQuery.Text → {Arg0}", TxtQuery.Text)
+		_logger.LogDebug("ClearFields(): txt_result.Text → {Arg0}", txt_result.Text)
         txtPath.Text = String.Empty
         txtProperty.Text = String.Empty
         TxtUser.Text = String.Empty
         TxtPassword.Text = String.Empty
         TxtQuery.Text = String.Empty
         txt_result.Text = String.Empty
+		_logger.LogDebug("<<< Exiting ClearFields()")
     End Sub
 
     Private Sub chkCredentials_CheckedChanged(sender As Object, e As EventArgs) Handles chkCredentials.CheckedChanged
+		_logger.LogDebug(">>> Entering chkCredentials_CheckedChanged(sender={Sender},e={E})", sender, e)
+		_logger.LogDebug("chkCredentials_CheckedChanged(sender={Sender},e={E}): PanelCredentials.Enabled → {Arg2}", sender, e, PanelCredentials.Enabled)
         PanelCredentials.Enabled = chkCredentials.Checked
+		_logger.LogDebug("<<< Exiting chkCredentials_CheckedChanged(sender={Sender},e={E})", sender, e)
     End Sub
 
     Private Sub FrmAD_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+		_logger.LogDebug(">>> Entering FrmAD_Load(sender={Sender},e={E})", sender, e)
+		_logger.LogDebug("FrmAD_Load(sender={Sender},e={E}): PanelCredentials.Enabled → {Arg2}", sender, e, PanelCredentials.Enabled)
         PanelCredentials.Enabled = False
         'Array de Tooltip
         Dim TL(5) As ToolTip
@@ -116,17 +148,22 @@ Public Class FrmAD
         TL(1) = New ToolTip
         TL(1).SetToolTip(Me.chkCredentials, "Select this option if you want to connect with an user of the domain")
         TL(2) = New ToolTip
+		Dim __sw As System.Diagnostics.Stopwatch = System.Diagnostics.Stopwatch.StartNew()
+		_logger.LogInformation("FrmAD_Load(sender={Sender},e={E}): query {Op} took {Ms} ms", sender, e, "TL(2).SetToolTip(Me.chkAllProperties, ""Select this option if you want to read all properties from the Active Directory folder"")", __sw.ElapsedMilliseconds)
         TL(2).SetToolTip(Me.chkAllProperties, "Select this option if you want to read all properties from the Active Directory folder")
         TL(3) = New ToolTip
         TL(3).SetToolTip(Me.txtPath, "Path of the Active Directory ( example :" & "LDAP://bw2test.com" & ")")
         TL(4) = New ToolTip
         TL(4).SetToolTip(Me.TxtQuery, " LDAP Query to read ( example :" & "LDAP://OU=Users,OU=Hosting,DC=bw2dev,DC=local" & ")")
         DefaultValues()
+		_logger.LogDebug("<<< Exiting FrmAD_Load(sender={Sender},e={E})", sender, e)
     End Sub
 
     Private Sub DefaultValues()
+		_logger.LogDebug(">>> Entering DefaultValues()")
         TxtQuery.Text = CustomXMLReader.GetRegistryValue("ldapquery")
         txtPath.Text = CustomXMLReader.GetRegistryValue("ldappath")
+		_logger.LogDebug("<<< Exiting DefaultValues()")
     End Sub
 
 End Class
