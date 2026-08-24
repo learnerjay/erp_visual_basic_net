@@ -6,15 +6,19 @@ Imports System.Net.Security
 Imports System.Security.Cryptography.X509Certificates
 Imports System.Text
 Imports System.Web.Script.Serialization
+Imports Microsoft.Extensions.Logging
 
 Public Class SophosClientAPI
+Private Shared ReadOnly _logger As Microsoft.Extensions.Logging.ILogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
 
     Public Shared Function GetSMPTProfiles() As String
+		_logger.LogDebug(">>> Entering GetSMPTProfiles()")
         Dim meetToken As String = String.Empty
         Dim domainDictionary As New Dictionary(Of String, String)
         Try
             Dim jss As New JavaScriptSerializer
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12
+			_logger.LogDebug("GetSMPTProfiles(): ServicePointManager.SecurityProtocol → {Arg0}", ServicePointManager.SecurityProtocol)
             'Skip validation of SSL/TLS certificate
             ServicePointManager.ServerCertificateValidationCallback = Function()
                                                                           Dim nestedFunction As Func(Of Object, Object, X509Chain, SslPolicyErrors, Boolean) = Function(sender As Object, certificate As Object, chain As X509Chain, errors As SslPolicyErrors) True
@@ -43,6 +47,7 @@ Public Class SophosClientAPI
         Catch ex As Exception
             meetToken = "ERROR -Teams" & ex.Message
         End Try
+		_logger.LogDebug("<<< Exiting GetSMPTProfiles()")
         Return meetToken
     End Function
 End Class

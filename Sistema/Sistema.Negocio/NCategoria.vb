@@ -2,95 +2,124 @@
 Option Explicit On
 Imports Sistema.Datos
 Imports Sistema.Entidades
+Imports Microsoft.Extensions.Logging
 Public Class NCategoria
+	Private Shared ReadOnly _logger As Microsoft.Extensions.Logging.ILogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
     Public Function Listar() As DataTable
+		_logger.LogDebug(">>> Entering Listar()")
         Try
             Dim Datos As New DCategoria
             Dim Tabla As New DataTable
             Tabla = Datos.Listar()
+			_logger.LogDebug("Listar(): Tabla → {Tabla}", Tabla)
             Return Tabla
         Catch ex As Exception
+			_logger.LogError("Exception in Listar(): {Arg0}", ex.getMessage())
             MsgBox(ex.Message)
             Return Nothing
         End Try
+		_logger.LogDebug("<<< Exiting Listar()")
     End Function
 
     Public Function Buscar(Valor As String) As DataTable
+		_logger.LogDebug(">>> Entering Buscar(Valor={Valor})", Valor)
         Try
             Dim Datos As New DCategoria
             Dim Tabla As New DataTable
             Tabla = Datos.Buscar(Valor)
+			_logger.LogDebug("Buscar(Valor={Valor}): Tabla → {Tabla}", Valor, Tabla)
             Return Tabla
         Catch ex As Exception
+			_logger.LogError("Exception in Buscar(Valor={Valor}): {Arg1}", Valor, ex.getMessage())
             MsgBox(ex.Message)
             Return Nothing
         End Try
+		_logger.LogDebug("<<< Exiting Buscar(Valor={Valor})", Valor)
     End Function
 
     Public Function Seleccionar() As DataTable
+		_logger.LogDebug(">>> Entering Seleccionar()")
         Try
             Dim Datos As New DCategoria
             Dim Tabla As New DataTable
             Tabla = Datos.Seleccionar()
+			_logger.LogDebug("Seleccionar(): Tabla → {Tabla}", Tabla)
             Return Tabla
         Catch ex As Exception
+			_logger.LogError("Exception in Seleccionar(): {Arg0}", ex.getMessage())
             MsgBox(ex.Message)
             Return Nothing
         End Try
+		_logger.LogDebug("<<< Exiting Seleccionar()")
     End Function
 
     Public Function Insertar(Obj As Categoria) As Boolean
+		_logger.LogDebug(">>> Entering Insertar(Obj={Obj})", Obj)
         Try
             Dim Datos As New DCategoria
             Datos.Insertar(Obj)
             Return True
         Catch ex As Exception
+			_logger.LogError("Exception in Insertar(Obj={Obj}): {Arg1}", Obj, ex.getMessage())
             MsgBox(ex.Message)
             Return False
         End Try
+		_logger.LogDebug("<<< Exiting Insertar(Obj={Obj})", Obj)
     End Function
 
     Public Function Actualizar(Obj As Categoria) As Boolean
+		_logger.LogDebug(">>> Entering Actualizar(Obj={Obj})", Obj)
         Try
             Dim Datos As New DCategoria
             Datos.Actualizar(Obj)
             Return True
         Catch ex As Exception
+			_logger.LogError("Exception in Actualizar(Obj={Obj}): {Arg1}", Obj, ex.getMessage())
             MsgBox(ex.Message)
             Return False
         End Try
+		_logger.LogDebug("<<< Exiting Actualizar(Obj={Obj})", Obj)
     End Function
 
     Public Function Eliminar(Id As Integer) As Boolean
+		_logger.LogDebug(">>> Entering Eliminar(Id={Id})", Id)
         Try
             Dim Datos As New DCategoria
             Datos.Eliminar(Id)
             Return True
         Catch ex As Exception
+			_logger.LogError("Exception in Eliminar(Id={Id}): {Arg1}", Id, ex.getMessage())
             MsgBox(ex.Message)
             Return False
         End Try
+		_logger.LogDebug("<<< Exiting Eliminar(Id={Id})", Id)
     End Function
 
     Public Function Desactivar(Id As Integer) As Boolean
+		_logger.LogDebug(">>> Entering Desactivar(Id={Id})", Id)
         Try
             Dim Datos As New DCategoria
             Datos.Desactivar(Id)
             Return True
         Catch ex As Exception
+			_logger.LogError("Exception in Desactivar(Id={Id}): {Arg1}", Id, ex.getMessage())
             MsgBox(ex.Message)
             Return False
         End Try
+		_logger.LogDebug("<<< Exiting Desactivar(Id={Id})", Id)
     End Function
 
     Public Function Activar(Id As Integer) As Boolean
+		_logger.LogDebug(">>> Entering Activar(Id={Id})", Id)
         Try
             Dim Datos As New DCategoria
             Datos.Activar(Id)
             Return True
         Catch ex As Exception
+			_logger.LogError("Exception in Activar(Id={Id}): {Arg1}", Id, ex.getMessage())
             MsgBox(ex.Message)
             Return False
         End Try
+		_logger.LogDebug("<<< Exiting Activar(Id={Id})", Id)
     End Function
 End Class

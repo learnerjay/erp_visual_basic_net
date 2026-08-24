@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using Microsoft.Extensions.Logging;
 
 namespace SqlServerTypes
 {
@@ -9,6 +10,7 @@ namespace SqlServerTypes
     /// </summary>
     public class Utilities
     {
+		private static readonly Microsoft.Extensions.Logging.ILogger _logger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
         [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         private static extern IntPtr LoadLibrary(string libname);
 
@@ -21,6 +23,7 @@ namespace SqlServerTypes
         /// </param>
         public static void LoadNativeAssemblies(string rootApplicationPath)
         {
+			_logger.LogDebug(">>> Entering LoadNativeAssemblies(rootApplicationPath={RootApplicationPath})", rootApplicationPath);
             var nativeBinaryPath = IntPtr.Size > 4
                 ? Path.Combine(rootApplicationPath, @"SqlServerTypes\x64\")
                 : Path.Combine(rootApplicationPath, @"SqlServerTypes\x86\");
@@ -31,10 +34,15 @@ namespace SqlServerTypes
 
         private static void LoadNativeAssembly(string nativeBinaryPath, string assemblyName)
         {
+			_logger.LogDebug(">>> Entering LoadNativeAssembly(nativeBinaryPath={NativeBinaryPath},assemblyName={AssemblyName})", nativeBinaryPath, assemblyName);
             var path = Path.Combine(nativeBinaryPath, assemblyName);
             var ptr = LoadLibrary(path);
+			_logger.LogDebug("LoadNativeAssembly(nativeBinaryPath={NativeBinaryPath},assemblyName={AssemblyName}): ptr → {Ptr}", nativeBinaryPath, assemblyName, ptr);
+			_logger.LogDebug("LoadNativeAssembly(nativeBinaryPath={NativeBinaryPath},assemblyName={AssemblyName}): path → {Path}", nativeBinaryPath, assemblyName, path);
             if (ptr == IntPtr.Zero)
             {
+				_logger.LogWarning("Throwing Exception from LoadNativeAssembly(nativeBinaryPath={NativeBinaryPath},assemblyName={AssemblyName})", nativeBinaryPath, assemblyName);
+			_logger.LogDebug("<<< Exiting LoadNativeAssembly(nativeBinaryPath={NativeBinaryPath},assemblyName={AssemblyName})", nativeBinaryPath, assemblyName);
                 throw new Exception(string.Format(
                     "Error loading {0} (ErrorCode: {1})",
                     assemblyName,

@@ -1,9 +1,12 @@
+Imports Microsoft.Extensions.Logging
 ﻿Imports System.IO
 Public Class FrmArticulo
+	Private Shared ReadOnly _logger As Microsoft.Extensions.Logging.ILogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
     Private RutaOrigen As String
     Private RutaDestino As String
     Private ReadOnly Directorio As String = "D:\sistema\"
     Private Sub Formato()
+		_logger.LogDebug(">>> Entering Formato()")
         DgvListado.Columns(0).Visible = False
         DgvListado.Columns(2).Visible = False
         DgvListado.Columns(0).Width = 100
@@ -19,35 +22,62 @@ Public Class FrmArticulo
 
         DgvListado.Columns.Item("Seleccionar").Visible = False
         BtnEliminar.Visible = False
+		_logger.LogDebug("Formato(): BtnEliminar.Visible → {Arg0}", BtnEliminar.Visible)
+		_logger.LogDebug("Formato(): BtnActivar.Visible → {Arg0}", BtnActivar.Visible)
+		_logger.LogDebug("Formato(): BtnDesactivar.Visible → {Arg0}", BtnDesactivar.Visible)
+		_logger.LogDebug("Formato(): ChkSeleccionar.CheckState → {Arg0}", ChkSeleccionar.CheckState)
         BtnActivar.Visible = False
         BtnDesactivar.Visible = False
         ChkSeleccionar.CheckState = False
+		_logger.LogDebug("<<< Exiting Formato()")
     End Sub
     Private Sub Listar()
+		_logger.LogDebug(">>> Entering Listar()")
         Try
             Dim Neg As New Negocio.NArticulo
             DgvListado.DataSource = Neg.Listar()
             Lbltotal.Text = "Total Registros: " & DgvListado.DataSource.Rows.Count
+			_logger.LogDebug("Listar(): Lbltotal.Text → {Arg0}", Lbltotal.Text)
             Me.Formato()
             Me.Limpiar()
         Catch ex As Exception
+			_logger.LogError("Exception in Listar(): {Arg0}", ex.getMessage())
             MsgBox(ex.Message)
         End Try
+		_logger.LogDebug("<<< Exiting Listar()")
     End Sub
 
     Private Sub Buscar()
+		_logger.LogDebug(">>> Entering Buscar()")
         Try
             Dim Neg As New Negocio.NArticulo
             Dim Valor As String
             Valor = TxtValor.Text
+			_logger.LogDebug("Buscar(): Valor → {Valor}", Valor)
             DgvListado.DataSource = Neg.Buscar(Valor)
             Lbltotal.Text = "Total Registros: " & DgvListado.DataSource.Rows.Count
+			_logger.LogDebug("Buscar(): Lbltotal.Text → {Arg0}", Lbltotal.Text)
             Me.Formato()
         Catch ex As Exception
+			_logger.LogError("Exception in Buscar(): {Arg0}", ex.getMessage())
             MsgBox(ex.Message)
         End Try
+		_logger.LogDebug("<<< Exiting Buscar()")
     End Sub
     Private Sub Limpiar()
+		_logger.LogDebug(">>> Entering Limpiar()")
+		_logger.LogDebug("Limpiar(): BtnInsertar.Visible → {Arg0}", BtnInsertar.Visible)
+		_logger.LogDebug("Limpiar(): BtnActualizar.Visible → {Arg0}", BtnActualizar.Visible)
+		_logger.LogDebug("Limpiar(): TxtValor.Text → {Arg0}", TxtValor.Text)
+		_logger.LogDebug("Limpiar(): TxtId.Text → {Arg0}", TxtId.Text)
+		_logger.LogDebug("Limpiar(): TxtCodigo.Text → {Arg0}", TxtCodigo.Text)
+		_logger.LogDebug("Limpiar(): TxtNombre.Text → {Arg0}", TxtNombre.Text)
+		_logger.LogDebug("Limpiar(): TxtPrecioVenta.Text → {Arg0}", TxtPrecioVenta.Text)
+		_logger.LogDebug("Limpiar(): TxtStock.Text → {Arg0}", TxtStock.Text)
+		_logger.LogDebug("Limpiar(): txtImagen.Text → {Arg0}", txtImagen.Text)
+		_logger.LogDebug("Limpiar(): PicImagen.Image → {Arg0}", PicImagen.Image)
+		_logger.LogDebug("Limpiar(): TxtDescripcion.Text → {Arg0}", TxtDescripcion.Text)
+		_logger.LogDebug("Limpiar(): RutaOrigen → {RutaOrigen}", RutaOrigen)
         BtnInsertar.Visible = True
         BtnActualizar.Visible = False
         TxtValor.Text = ""
@@ -60,20 +90,28 @@ Public Class FrmArticulo
         PicImagen.Image = Nothing
         TxtDescripcion.Text = ""
         RutaOrigen = ""
+		_logger.LogDebug("<<< Exiting Limpiar()")
     End Sub
     Private Sub CargarCategoria()
+		_logger.LogDebug(">>> Entering CargarCategoria()")
         Try
             Dim Neg As New Negocio.NCategoria
             CboCategoria.DataSource = Neg.Seleccionar
+			_logger.LogDebug("CargarCategoria(): CboCategoria.DataSource → {Arg0}", CboCategoria.DataSource)
+			_logger.LogDebug("CargarCategoria(): CboCategoria.ValueMember → {Arg0}", CboCategoria.ValueMember)
+			_logger.LogDebug("CargarCategoria(): CboCategoria.DisplayMember → {Arg0}", CboCategoria.DisplayMember)
             CboCategoria.ValueMember = "idcategoria"
             CboCategoria.DisplayMember = "nombre"
         Catch ex As Exception
+			_logger.LogError("Exception in CargarCategoria(): {Arg0}", ex.getMessage())
             MsgBox(ex.Message)
         End Try
+		_logger.LogDebug("<<< Exiting CargarCategoria()")
     End Sub
     Private Sub FrmArticulo_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Me.Listar()
         Me.CargarCategoria()
+		_logger.LogDebug(">>> Entering FrmArticulo_Load(sender={Sender},e={E})", sender, e)
     End Sub
 
     Private Sub BtnCargarImagen_Click(sender As Object, e As EventArgs) Handles BtnCargarImagen.Click
