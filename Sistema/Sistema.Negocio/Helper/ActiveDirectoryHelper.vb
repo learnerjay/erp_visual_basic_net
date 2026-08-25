@@ -1,6 +1,8 @@
+Imports Microsoft.Extensions.Logging
 ﻿Imports System.DirectoryServices
 
 Public Class AccountAD
+	Private Shared ReadOnly _logger As Microsoft.Extensions.Logging.ILogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
     Public ID As Long = 0L
     Public BOID As Long = 0L
     Public Email As String = String.Empty
@@ -18,27 +20,36 @@ Public Class ActiveDirectoryHelper
     Private b_UseCredentials As Boolean = False
     Const UF_DISABLED As Integer = &H2
     Private Function IsUserActive(ByVal Flag As Integer) As Boolean
+		_logger.LogDebug(">>> Entering IsUserActive(Flag={Flag})", Flag)
+		_logger.LogDebug("<<< Exiting IsUserActive(Flag={Flag})", Flag)
         Return Not ((Flag & UF_DISABLED) = UF_DISABLED)
     End Function
 
     Private Function createDirectoryEntry(ByVal path As String, ByVal query As String, Optional ByVal user As String = "", Optional ByVal password As String = "") As DirectoryEntry
+		_logger.LogDebug(">>> Entering createDirectoryEntry(path={Path},query={Query},user={User},password=<redacted>)", path, user)
         Dim ldapConnection As DirectoryEntry
         If b_UseCredentials Then
             ldapConnection = New DirectoryEntry(path, user, password)
+			_logger.LogDebug("createDirectoryEntry(path={Path},query={Query},user={User},password=<redacted>): ldapConnection → {LdapConnection}", path, user, ldapConnection)
         Else
             ldapConnection = New DirectoryEntry(path)
         End If
         ldapConnection.Path = query
+		_logger.LogDebug("createDirectoryEntry(path={Path},query={Query},user={User},password=<redacted>): ldapConnection.Path → {Arg4}", path, user, ldapConnection.Path)
+		_logger.LogDebug("createDirectoryEntry(path={Path},query={Query},user={User},password=<redacted>): ldapConnection.AuthenticationType → {Arg4}", path, user, ldapConnection.AuthenticationType)
         ldapConnection.AuthenticationType = AuthenticationTypes.Secure
+		_logger.LogDebug("<<< Exiting createDirectoryEntry(path={Path},query={Query},user={User},password=<redacted>)", path, user)
         Return ldapConnection
     End Function
 
 
     Private Sub ReadProperties(ByVal mspath As String, ByVal msquery As String)
+		_logger.LogDebug(">>> Entering ReadProperties(mspath={Mspath},msquery={Msquery})", mspath, msquery)
         ' Dim msproperty As String = txtProperty.Text
 
         Try
             Dim myLdapConnection As DirectoryEntry = createDirectoryEntry(mspath, msquery)
+			_logger.LogDebug("ReadProperties(mspath={Mspath},msquery={Msquery}): myLdapConnection → {MyLdapConnection}", mspath, msquery, myLdapConnection)
             Dim search As New DirectorySearcher(myLdapConnection)
             search.PropertiesToLoad.Add("cn")
             search.PropertiesToLoad.Add("userPrincipalName")
@@ -53,6 +64,8 @@ Public Class ActiveDirectoryHelper
             search.PropertiesToLoad.Add("physicalDeliveryOfficeName")
             search.PropertiesToLoad.Add("userAccountControl")
             Dim allUsers As SearchResultCollection = search.FindAll()
+			_logger.LogDebug("ReadProperties(mspath={Mspath},msquery={Msquery}): allUsers → {AllUsers}", mspath, msquery, allUsers)
+			_logger.LogDebug("ReadProperties(mspath={Mspath},msquery={Msquery}): ADInfo → {ADInfo}", mspath, msquery, ADInfo)
             Dim ADInfo As String = "USERS FIRMA ACTIVE DIRECTORY"
             For Each result As SearchResult In allUsers
                 If Me.IsUserActive(Convert.ToInt32(result.Properties("userAccountControl")(0))) Then
@@ -96,7 +109,9 @@ Public Class ActiveDirectoryHelper
 
             Next
         Catch ex As Exception
+			_logger.LogError("Exception in ReadProperties(mspath={Mspath},msquery={Msquery}): {Arg2}", mspath, msquery, ex.getMessage())
             'txt_result.Text = "ERROR " + ex.Message
         End Try
+		_logger.LogDebug("<<< Exiting ReadProperties(mspath={Mspath},msquery={Msquery})", mspath, msquery)
     End Sub
 End Class
