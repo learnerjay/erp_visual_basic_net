@@ -4,6 +4,7 @@ Public Class FrmArticulo
     Private RutaDestino As String
     Private ReadOnly Directorio As String = "D:\sistema\"
     Private Sub Formato()
+		System.Diagnostics.Trace.WriteLine(">>> Entering Formato()")
         DgvListado.Columns(0).Visible = False
         DgvListado.Columns(2).Visible = False
         DgvListado.Columns(0).Width = 100
@@ -19,35 +20,62 @@ Public Class FrmArticulo
 
         DgvListado.Columns.Item("Seleccionar").Visible = False
         BtnEliminar.Visible = False
+		System.Diagnostics.Trace.WriteLine(String.Format("Formato(): BtnEliminar.Visible → {0}", BtnEliminar.Visible))
+		System.Diagnostics.Trace.WriteLine(String.Format("Formato(): BtnActivar.Visible → {0}", BtnActivar.Visible))
+		System.Diagnostics.Trace.WriteLine(String.Format("Formato(): BtnDesactivar.Visible → {0}", BtnDesactivar.Visible))
+		System.Diagnostics.Trace.WriteLine(String.Format("Formato(): ChkSeleccionar.CheckState → {0}", ChkSeleccionar.CheckState))
         BtnActivar.Visible = False
         BtnDesactivar.Visible = False
         ChkSeleccionar.CheckState = False
+		System.Diagnostics.Trace.WriteLine("<<< Exiting Formato()")
     End Sub
     Private Sub Listar()
+		System.Diagnostics.Trace.WriteLine(">>> Entering Listar()")
         Try
             Dim Neg As New Negocio.NArticulo
             DgvListado.DataSource = Neg.Listar()
             Lbltotal.Text = "Total Registros: " & DgvListado.DataSource.Rows.Count
+			System.Diagnostics.Trace.WriteLine(String.Format("Listar(): Lbltotal.Text → {0}", Lbltotal.Text))
             Me.Formato()
             Me.Limpiar()
         Catch ex As Exception
+			System.Diagnostics.Trace.WriteLine(String.Format("Exception in Listar(): {0}", ex.Message))
             MsgBox(ex.Message)
         End Try
+		System.Diagnostics.Trace.WriteLine("<<< Exiting Listar()")
     End Sub
 
     Private Sub Buscar()
+		System.Diagnostics.Trace.WriteLine(">>> Entering Buscar()")
         Try
             Dim Neg As New Negocio.NArticulo
             Dim Valor As String
             Valor = TxtValor.Text
+			System.Diagnostics.Trace.WriteLine(String.Format("Buscar(): Valor → {0}", Valor))
             DgvListado.DataSource = Neg.Buscar(Valor)
             Lbltotal.Text = "Total Registros: " & DgvListado.DataSource.Rows.Count
+			System.Diagnostics.Trace.WriteLine(String.Format("Buscar(): Lbltotal.Text → {0}", Lbltotal.Text))
             Me.Formato()
         Catch ex As Exception
+			System.Diagnostics.Trace.WriteLine(String.Format("Exception in Buscar(): {0}", ex.Message))
             MsgBox(ex.Message)
         End Try
+		System.Diagnostics.Trace.WriteLine("<<< Exiting Buscar()")
     End Sub
     Private Sub Limpiar()
+		System.Diagnostics.Trace.WriteLine(">>> Entering Limpiar()")
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): BtnInsertar.Visible → {0}", BtnInsertar.Visible))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): BtnActualizar.Visible → {0}", BtnActualizar.Visible))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): TxtValor.Text → {0}", TxtValor.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): TxtId.Text → {0}", TxtId.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): TxtCodigo.Text → {0}", TxtCodigo.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): TxtNombre.Text → {0}", TxtNombre.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): TxtPrecioVenta.Text → {0}", TxtPrecioVenta.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): TxtStock.Text → {0}", TxtStock.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): txtImagen.Text → {0}", txtImagen.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): PicImagen.Image → {0}", PicImagen.Image))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): TxtDescripcion.Text → {0}", TxtDescripcion.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("Limpiar(): RutaOrigen → {0}", RutaOrigen))
         BtnInsertar.Visible = True
         BtnActualizar.Visible = False
         TxtValor.Text = ""
@@ -60,16 +88,23 @@ Public Class FrmArticulo
         PicImagen.Image = Nothing
         TxtDescripcion.Text = ""
         RutaOrigen = ""
+		System.Diagnostics.Trace.WriteLine("<<< Exiting Limpiar()")
     End Sub
     Private Sub CargarCategoria()
+		System.Diagnostics.Trace.WriteLine(">>> Entering CargarCategoria()")
         Try
             Dim Neg As New Negocio.NCategoria
             CboCategoria.DataSource = Neg.Seleccionar
+			System.Diagnostics.Trace.WriteLine(String.Format("CargarCategoria(): CboCategoria.DataSource → {0}", CboCategoria.DataSource))
+			System.Diagnostics.Trace.WriteLine(String.Format("CargarCategoria(): CboCategoria.ValueMember → {0}", CboCategoria.ValueMember))
+			System.Diagnostics.Trace.WriteLine(String.Format("CargarCategoria(): CboCategoria.DisplayMember → {0}", CboCategoria.DisplayMember))
             CboCategoria.ValueMember = "idcategoria"
             CboCategoria.DisplayMember = "nombre"
         Catch ex As Exception
+			System.Diagnostics.Trace.WriteLine(String.Format("Exception in CargarCategoria(): {0}", ex.Message))
             MsgBox(ex.Message)
         End Try
+		System.Diagnostics.Trace.WriteLine("<<< Exiting CargarCategoria()")
     End Sub
     Private Sub FrmArticulo_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Me.Listar()
