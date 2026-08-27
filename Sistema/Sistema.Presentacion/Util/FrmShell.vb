@@ -28,6 +28,8 @@ Public Class FrmShell
 
 
     Private Sub GetListVerbs(ByVal x As String)
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering GetListVerbs(x={0})", x))
+		System.Diagnostics.Trace.WriteLine(String.Format("GetListVerbs(x={0}): startInfo → {1}", x, startInfo))
         startInfo = New ProcessStartInfo(x)
 
         If (File.Exists(x)) Then
@@ -38,20 +40,26 @@ Public Class FrmShell
                 i += 1
             Next
 
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting GetListVerbs(x={0})", x))
         End If
 
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering Button1_Click(sender={0},e={1})", sender, e))
+		System.Diagnostics.Trace.WriteLine(String.Format("Button1_Click(sender={0},e={1}): MyFilePath → {2}", sender, e, MyFilePath))
         MyFilePath = "C:\Users\raula\Downloads\test3.xlsx"
         GetListVerbs(MyFilePath)
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting Button1_Click(sender={0},e={1})", sender, e))
     End Sub
 
     Private Sub btnGenerar_Click(sender As Object, e As EventArgs) Handles btnGenerar.Click
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering btnGenerar_Click(sender={0},e={1})", sender, e))
         ReadXML1("")
         ReadXML2("")
         ReadXMLList("")
         'ConvertToFormatNewML("")
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting btnGenerar_Click(sender={0},e={1})", sender, e))
     End Sub
 
     Public Class PUBTinfo
@@ -80,9 +88,11 @@ Public Class FrmShell
     End Class
     ' Protected xmldoc As Xml.XmlDocument
     Public Function GetXmlValue(ByVal node As Xml.XmlNode, ByVal tag As String, ByVal defaultValue As String) As String
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering GetXmlValue(node={0},tag={1},defaultValue={2})", node, tag, defaultValue))
         If node Is Nothing Then Return defaultValue
         node = node.SelectSingleNode(tag)
         If node Is Nothing Then Return defaultValue
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting GetXmlValue(node={0},tag={1},defaultValue={2})", node, tag, defaultValue))
         Return node.InnerText
     End Function
 
@@ -93,55 +103,81 @@ Public Class FrmShell
     'End Function
 
     Public Function GetInnerXml(ByVal tag As String, ByVal defaultValue As String, ByVal xmldoc As Xml.XmlDocument) As String
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering GetInnerXml(tag={0},defaultValue={1},xmldoc={2})", tag, defaultValue, xmldoc))
         Dim node As Xml.XmlNode = xmldoc.DocumentElement
         If node Is Nothing Then Return defaultValue
         node = node.SelectSingleNode(tag)
+		System.Diagnostics.Trace.WriteLine(String.Format("GetInnerXml(tag={0},defaultValue={1},xmldoc={2}): node → {3}", tag, defaultValue, xmldoc, node))
         If node Is Nothing Then Return defaultValue
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting GetInnerXml(tag={0},defaultValue={1},xmldoc={2})", tag, defaultValue, xmldoc))
         Return node.InnerXml
     End Function
 
     Public Sub ReadXML1(ByVal text As String)
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering ReadXML1(text={0})", text))
         Debug.Print("METHOD WITH SelectSingleNode")
         Dim xmldoc As New Xml.XmlDocument
         Dim reader As XmlReader
         Dim nodeList As XmlNodeList
         reader = XmlReader.Create("C:\Users\raula\Downloads\move1\test.xml")
+		System.Diagnostics.Trace.WriteLine(String.Format("ReadXML1(text={0}): reader → {1}", text, reader))
         xmldoc.Load(reader)
         Dim node As Xml.XmlNode = xmldoc.DocumentElement.SelectSingleNode("NewsEnvelope/DateAndTime")
+		System.Diagnostics.Trace.WriteLine(String.Format("ReadXML1(text={0}): node → {1}", text, node))
         Debug.Print("resultado" + node.InnerText)
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting ReadXML1(text={0})", text))
     End Sub
 
     Public Sub ReadXML2(ByVal text As String)
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering ReadXML2(text={0})", text))
         Debug.Print("METHOD WITH GetElementsByTagName ")
         Dim xmldoc As New Xml.XmlDocument
         Dim reader As XmlReader
         Dim nodeList As XmlNodeList
         reader = XmlReader.Create("C:\Users\raula\Downloads\move1\test.xml")
+		System.Diagnostics.Trace.WriteLine(String.Format("ReadXML2(text={0}): reader → {1}", text, reader))
         xmldoc.Load(reader)
 
         Dim node As Xml.XmlNode ' = xmldoc.DocumentElement.SelectSingleNode("//NewsEnvelope/DateAndTime")
         Dim nodelist2 As Xml.XmlNodeList = xmldoc.DocumentElement.GetElementsByTagName("DateAndTime")
+		System.Diagnostics.Trace.WriteLine(String.Format("ReadXML2(text={0}): nodelist2 → {1}", text, nodelist2))
+		System.Diagnostics.Trace.WriteLine(String.Format("ReadXML2(text={0}): node → {1}", text, node))
         node = nodelist2(0)
         Debug.Print("resultado" + node.InnerText)
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting ReadXML2(text={0})", text))
     End Sub
 
     Public Sub ReadXMLList(ByVal text As String)
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering ReadXMLList(text={0})", text))
         Dim xmldoc As New Xml.XmlDocument
         Dim reader As XmlReader
         Dim nodeList As XmlNodeList
         reader = XmlReader.Create("C:\Users\raula\Downloads\move1\test.xml")
+		System.Diagnostics.Trace.WriteLine(String.Format("ReadXMLList(text={0}): reader → {1}", text, reader))
         xmldoc.Load(reader)
         nodeList = xmldoc.DocumentElement.SelectNodes("//book/name")
+		System.Diagnostics.Trace.WriteLine(String.Format("ReadXMLList(text={0}): nodeList → {1}", text, nodeList))
         For Each node As XmlNode In nodeList
             Debug.Print(node.FirstChild.Value)
         Next
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting ReadXMLList(text={0})", text))
     End Sub
 
     Public Shared Function ConvertToFormatNewML(ByVal text As String) As XmlDocument
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering ConvertToFormatNewML(text={0})", text))
         Dim xmldoc As New Xml.XmlDocument
         Dim TempPath As String = "C:\Users\raula\Downloads\move1"
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): TempPath → {1}", text, TempPath))
         Dim p As New PUBTinfo
         p.DateAndTime = "20220113T060513+0200"
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.DateAndTime → {1}", text, p.DateAndTime))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.provider → {1}", text, p.provider))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.newsServiceName → {1}", text, p.newsServiceName))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.source → {1}", text, p.source))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.newsItemID → {1}", text, p.newsItemID))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.providerID → {1}", text, p.providerID))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.revisionId → {1}", text, p.revisionId))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.publicIdentifier → {1}", text, p.publicIdentifier))
         p.provider = "AWP"
         p.newsServiceName = "PUBT"
         p.source = "PUBT"
@@ -151,6 +187,11 @@ Public Class FrmShell
         p.publicIdentifier = "urn:newsml:pubt.news:20220113T060513+0200:60213474:1"
         p.headline = "Geberit AG - Umsatzdetails 2021 (nur in Englisch verfÃŒgbar) (202,48 kB)"
         p.language = "en"
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.language → {1}", text, p.language))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.subject → {1}", text, p.subject))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.countryValue → {1}", text, p.countryValue))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.scheme → {1}", text, p.scheme))
+		System.Diagnostics.Trace.WriteLine(String.Format("ConvertToFormatNewML(text={0}): p.charactervers → {1}", text, p.charactervers))
         p.subject = "ERN"
         p.countryValue = "CH"
         p.scheme = "IptcFormat"
@@ -162,6 +203,7 @@ Public Class FrmShell
         }
         'p = GetPUBTInfo(text)
         Using w As XmlWriter = XmlWriter.Create("Employees7.xml", settings)
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting ConvertToFormatNewML(text={0})", text))
             w.WriteStartElement("NewsML")
 #Region "NewsEnvelope"
             w.WriteStartElement("NewsEnvelope")
@@ -296,6 +338,8 @@ Public Class FrmShell
 
 
     Private Shared Function GetPUBTInfo(text As String) As PUBTinfo
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering GetPUBTInfo(text={0})", text))
         Throw New NotImplementedException()
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting GetPUBTInfo(text={0})", text))
     End Function
 End Class
