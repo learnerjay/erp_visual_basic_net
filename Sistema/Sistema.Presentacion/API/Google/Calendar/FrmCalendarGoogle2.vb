@@ -4,15 +4,23 @@ Imports Sistema.Negocio
 
 Public Class FrmCalendarGoogle2
     Private Sub btnConnect_Click(sender As Object, e As EventArgs) Handles btnConnect.Click
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering btnConnect_Click(sender={0},e={1})", sender, e))
+		System.Diagnostics.Trace.WriteLine(String.Format("btnConnect_Click(sender={0},e={1}): v → {2}", sender, e, v))
         Dim v As String = OauthHelper.GetGoogleAuthorizationFile()
         Dim oauth_token As String = v
         txt_result.Text = oauth_token
+		System.Diagnostics.Trace.WriteLine(String.Format("btnConnect_Click(sender={0},e={1}): txt_result.Text → {2}", sender, e, txt_result.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting btnConnect_Click(sender={0},e={1})", sender, e))
     End Sub
 
     Private Sub btnRestApiGoogleAuth_Click(sender As Object, e As EventArgs) Handles btnRestApiGoogleAuth.Click
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering btnRestApiGoogleAuth_Click(sender={0},e={1})", sender, e))
+		System.Diagnostics.Trace.WriteLine(String.Format("btnRestApiGoogleAuth_Click(sender={0},e={1}): v → {2}", sender, e, v))
         Dim v As String = OauthHelper.GetGoogleAuthorization()
         Dim oauth_token As String = v
         txt_result.Text = oauth_token
+		System.Diagnostics.Trace.WriteLine(String.Format("btnRestApiGoogleAuth_Click(sender={0},e={1}): txt_result.Text → {2}", sender, e, txt_result.Text))
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting btnRestApiGoogleAuth_Click(sender={0},e={1})", sender, e))
     End Sub
 
     Private Sub CreateGoogleMeeting()
@@ -32,6 +40,8 @@ Public Class FrmCalendarGoogle2
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
+		System.Diagnostics.Trace.WriteLine(String.Format(">>> Entering Button1_Click(sender={0},e={1})", sender, e))
         CreateGoogleMeeting()
+		System.Diagnostics.Trace.WriteLine(String.Format("<<< Exiting Button1_Click(sender={0},e={1})", sender, e))
     End Sub
 End Class
