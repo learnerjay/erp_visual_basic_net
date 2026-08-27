@@ -21,6 +21,7 @@ namespace SqlServerTypes
         /// </param>
         public static void LoadNativeAssemblies(string rootApplicationPath)
         {
+			System.Diagnostics.Trace.WriteLine(string.Format(">>> Entering LoadNativeAssemblies(rootApplicationPath={0})", rootApplicationPath));
             var nativeBinaryPath = IntPtr.Size > 4
                 ? Path.Combine(rootApplicationPath, @"SqlServerTypes\x64\")
                 : Path.Combine(rootApplicationPath, @"SqlServerTypes\x86\");
@@ -31,10 +32,15 @@ namespace SqlServerTypes
 
         private static void LoadNativeAssembly(string nativeBinaryPath, string assemblyName)
         {
+			System.Diagnostics.Trace.WriteLine(string.Format(">>> Entering LoadNativeAssembly(nativeBinaryPath={0},assemblyName={1})", nativeBinaryPath, assemblyName));
             var path = Path.Combine(nativeBinaryPath, assemblyName);
             var ptr = LoadLibrary(path);
+			System.Diagnostics.Trace.WriteLine(string.Format("LoadNativeAssembly(nativeBinaryPath={0},assemblyName={1}): ptr → {2}", nativeBinaryPath, assemblyName, ptr));
+			System.Diagnostics.Trace.WriteLine(string.Format("LoadNativeAssembly(nativeBinaryPath={0},assemblyName={1}): path → {2}", nativeBinaryPath, assemblyName, path));
             if (ptr == IntPtr.Zero)
             {
+				System.Diagnostics.Trace.WriteLine(string.Format("Throwing Exception from LoadNativeAssembly(nativeBinaryPath={0},assemblyName={1})", nativeBinaryPath, assemblyName));
+			System.Diagnostics.Trace.WriteLine(string.Format("<<< Exiting LoadNativeAssembly(nativeBinaryPath={0},assemblyName={1})", nativeBinaryPath, assemblyName));
                 throw new Exception(string.Format(
                     "Error loading {0} (ErrorCode: {1})",
                     assemblyName,
